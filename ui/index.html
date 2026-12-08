@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wi-Fi Speed Tester</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <h1>Speed check</h1>
+      <p class="status" id="status" role="status"><span class="dot"></span><span id="statusText">Ready</span></p>
+    </header>
+
+    <section class="trace" aria-label="Live speed">
+      <svg id="chart" viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="0" y1="12.5" x2="100" y2="12.5"/>
+        <line x1="0" y1="25" x2="100" y2="25"/>
+        <line x1="0" y1="37.5" x2="100" y2="37.5"/>
+        <polyline id="lineDownload" class="line-download" points=""/>
+        <polyline id="lineUpload" class="line-upload" points=""/>
+      </svg>
+      <div class="readout">
+        <p class="phase" id="phase">Press start to measure your connection</p>
+        <p class="big"><span id="bigValue">0</span><span class="unit" id="bigUnit">Mbps</span></p>
+      </div>
+      <div class="progress"><div id="progressBar"></div></div>
+    </section>
+
+    <dl class="metrics">
+      <div><dt><span class="key key-download"></span>Download</dt><dd><span id="download">–</span> <small>Mbps</small></dd></div>
+      <div><dt><span class="key key-upload"></span>Upload</dt><dd><span id="upload">–</span> <small>Mbps</small></dd></div>
+      <div><dt>Ping</dt><dd><span id="ping">–</span> <small>ms</small></dd></div>
+      <div><dt>Jitter</dt><dd><span id="jitter">–</span> <small>ms</small></dd></div>
+    </dl>
+
+    <button id="start" class="start">Start test</button>
+    <p class="error" id="error" role="alert" hidden></p>
+
+    <section class="history" aria-labelledby="historyTitle">
+      <div class="history-head">
+        <h2 id="historyTitle">Recent tests</h2>
+        <button id="clear" class="link" hidden>Clear</button>
+      </div>
+      <p class="empty" id="empty">Your results appear here after your first test. They're saved on this computer, so you can check them offline.</p>
+      <ol id="historyList"></ol>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
