@@ -1,0 +1,144 @@
+@font-face {
+  font-family: "Manrope";
+  src: url("fonts/manrope.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: block;
+}
+
+:root {
+  --bg: #EEF1F6;
+  --surface: #FFFFFF;
+  --ink: #1B2233;
+  --muted: #5C6680;
+  --line: #D5DBE6;
+  --download: #2F5BEA;
+  --upload: #C2366B;
+  --good: #1E8C6B;
+  --bad: #C9332B;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121826;
+    --surface: #1A2232;
+    --ink: #E6EBF5;
+    --muted: #8E99B2;
+    --line: #2A3447;
+    --download: #6E8DFF;
+    --upload: #F0709E;
+    --good: #4CC9A0;
+    --bad: #FF6B5E;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font: 15px/1.5 "Manrope", "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 20px 20px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Header */
+.top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+.status { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); }
+.status[data-state="testing"] .dot { background: var(--download); animation: pulse 1s ease-in-out infinite; }
+.status[data-state="offline"] .dot,
+.status[data-state="error"] .dot { background: var(--bad); }
+@keyframes pulse { 50% { opacity: 0.25; } }
+
+/* Hero: the live trace is the one bold element */
+.trace {
+  position: relative;
+  height: 260px;
+  background: var(--surface);
+  border-radius: 18px;
+  overflow: hidden;
+}
+/* chart sits under the readout so lines never cross the digits */
+#chart { position: absolute; left: 0; right: 0; top: 112px; bottom: 12px; width: 100%; height: calc(100% - 124px); }
+#chart line { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+#chart polyline { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.line-download { stroke: var(--download); }
+.line-upload { stroke: var(--upload); }
+
+.readout { position: relative; padding: 18px 20px; }
+.phase { color: var(--muted); font-size: 14px; font-weight: 600; }
+.big { display: flex; align-items: baseline; gap: 8px; margin-top: 2px; }
+#bigValue { font-size: 68px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+.unit { font-size: 18px; font-weight: 700; color: var(--muted); }
+.trace[data-phase="download"] #bigValue { color: var(--download); }
+.trace[data-phase="upload"] #bigValue { color: var(--upload); }
+
+.progress { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; }
+#progressBar { height: 100%; width: 0; background: var(--ink); opacity: 0.6; transition: width 0.25s linear; }
+
+/* Metrics */
+.metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.metrics dt { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.metrics dd { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
+.metrics small { font-size: 11px; font-weight: 600; color: var(--muted); }
+.key { width: 10px; height: 3px; border-radius: 2px; }
+.key-download { background: var(--download); }
+.key-upload { background: var(--upload); }
+
+/* Actions */
+button { font: inherit; cursor: pointer; }
+.start {
+  height: 52px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 16px;
+  font-weight: 700;
+}
+.start:hover:not(:disabled) { opacity: 0.88; }
+.start:disabled { cursor: progress; opacity: 0.55; }
+button:focus-visible { outline: 3px solid var(--download); outline-offset: 3px; }
+.error { color: var(--bad); font-size: 14px; font-weight: 600; margin-top: -8px; }
+
+/* History */
+.history { border-top: 1px solid var(--line); padding-top: 16px; }
+.history-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+h2 { font-size: 15px; font-weight: 800; }
+.link { background: none; border: 0; color: var(--muted); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.empty { color: var(--muted); font-size: 14px; max-width: 46ch; }
+#historyList { list-style: none; }
+#historyList li {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 16px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+#historyList li:last-child { border-bottom: 0; }
+#historyList time { color: var(--muted); }
+#historyList .d { color: var(--download); font-weight: 700; }
+#historyList .u { color: var(--upload); font-weight: 700; }
+
+@media (max-width: 400px) {
+  .metrics { grid-template-columns: repeat(2, 1fr); row-gap: 12px; }
+  #bigValue { font-size: 56px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status[data-state="testing"] .dot { animation: none; }
+  #progressBar { transition: none; }
+}
